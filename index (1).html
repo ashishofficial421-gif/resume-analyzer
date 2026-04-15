@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>🚀 AI Resume Analyzer Pro</title>
+
+  <!-- PDF.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #eef2f7;
+    }
+
+    h1 {
+      margin-top: 20px;
+    }
+
+    button {
+      padding: 10px 20px;
+      background: linear-gradient(45deg, #007bff, #00d4ff);
+      color: white;
+      border: none;
+      margin: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      margin: 20px auto;
+      width: 80%;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      text-align: left;
+    }
+
+    progress {
+      width: 100%;
+      height: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🚀 AI Resume Analyzer Pro</h1>
+
+<input type="file" id="resumeInput" accept=".pdf" />
+<button onclick="analyzeResume()">Analyze Resume</button>
+
+<div id="result" class="card">Upload a resume to see results...</div>
+
+<script>
+
+/* ================= BASIC ANALYZER ================= */
+function analyzeText(text) {
+  const skills = ["python","java","javascript","html","css","react","node"];
+
+  let score = 0;
+  let found = [];
+
+  skills.forEach(skill => {
+    if (text.toLowerCase().includes(skill)) {
+      score += 10;
+      found.push(skill);
+    }
+  });
+
+  return { score, found };
+}
+
+/* ================= SMART AI ================= */
+async function getAIFeedback(text) {
+
+  let feedback = "🔍 AI Resume Analysis:\n\n";
+
+  if (text.toLowerCase().includes("python")) {
+    feedback += "✅ Python skill detected\n";
+  } else {
+    feedback += "❌ Python missing\n";
+  }
+
+  if (text.toLowerCase().includes("javascript")) {
+    feedback += "✅ JavaScript skill detected\n";
+  } else {
+    feedback += "❌ JavaScript missing\n";
+  }
+
+  if (text.toLowerCase().includes("project")) {
+    feedback += "✅ Projects section found\n";
+  } else {
+    feedback += "⚠️ Add projects section\n";
+  }
+
+  if (text.length > 500) {
+    feedback += "👍 Detailed resume\n";
+  } else {
+    feedback += "⚠️ Resume too short\n";
+  }
+
+  feedback += "\n💡 Suggestions:\n";
+  feedback += "- Add real projects\n";
+  feedback += "- Include achievements\n";
+  feedback += "- Improve formatting\n";
+
+  return feedback;
+}
+
+/* ================= MAIN FUNCTION ================= */
+async function analyzeResume() {
+  const file = document.getElementById("resumeInput").files[0];
+
+  if (!file) {
+    alert("Upload resume first!");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = async function() {
+    const typedarray = new Uint8Array(this.result);
+    const pdf = await pdfjsLib.getDocument(typedarray).promise;
+
+    let fullText = "";
+
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      fullText += content.items.map(i => i.str).join(" ");
+    }
+
+    // Basic analysis
+    const basic = analyzeText(fullText);
+
+    document.getElementById("result").innerHTML = `
+      <h3>📊 Score: ${basic.score}</h3>
+      <progress value="${basic.score}" max="100"></progress>
+      <p><b>Skills Found:</b> ${basic.found.join(", ")}</p>
+      <p>⏳ Generating AI feedback...</p>
+    `;
+
+    // AI feedback
+    const ai = await getAIFeedback(fullText);
+
+    document.getElementById("result").innerHTML += `
+      <hr>
+      <h3>🤖 AI Feedback</h3>
+      <pre>${ai}</pre>
+    `;
+  };
+
+  reader.readAsArrayBuffer(file);
+}
+
+/* ================= TEST ================= */
+function runTests() {
+  console.log("Test 1:", analyzeText("Python JavaScript"));
+  console.log("Test 2:", analyzeText("HTML CSS"));
+}
+runTests();
+
+</script>
+
+</body>
+</html>
